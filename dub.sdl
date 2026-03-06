@@ -1,0 +1,5 @@
+name "repeater-conf"
+description "CLI for managing MeshCore repeaters"
+authors "etonit"
+copyright "Copyright © 2026, etonit"
+license "GPL-2.0-or-later"

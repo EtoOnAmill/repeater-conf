@@ -1,0 +1,17 @@
+.dub
+docs.json
+__dummy.html
+docs/
+/repeater-conf
+repeater-conf.so
+repeater-conf.dylib
+repeater-conf.dll
+librepeater-conf.a
+repeater-conf.a
+repeater-conf.lib
+repeater-conf-test-*
+*.exe
+*.pdb
+*.o
+*.obj
+*.lst
