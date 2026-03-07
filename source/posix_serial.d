@@ -49,7 +49,7 @@ string s_read(int serial) {
 	while( true && limit < 4096 )
 	{
 		if( read(serial, &c, c.sizeof) != 1 ) break;
-		else { import std.stdio; writeln(c); answer ~= c; }
+		else { /*import std.stdio; writeln(c);*/ answer ~= c; }
 		limit++;
 	}
 

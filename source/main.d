@@ -6,21 +6,32 @@ import serial;
 
 string help_msg = "Utility for configuring MeshCore repeaters through the USB serial interface";
 
+int s_port;
+
+IORESULT sendcmd(string cmd) {
+    cmd ~= '\r';
+    return serial_write(s_port, cmd);
+}
+
+string get_response() {
+    return serial_read(s_port);
+}
+
 void main()
 {
 	writeln(help_msg);
 
-	int s = serial_init("/dev/ttyACM2");
+	s_port = serial_init("/dev/ttyACM2");
 	Thread.sleep(dur!("msecs")(500));
-    scope(exit) serial_close(s);
+    scope(exit) serial_close(s_port);
 
-	int res = serial_write(s, "advert\r");
+	int res = sendcmd("clock");
 	if( res == IORESULT.FAILWRITE ) {
     	writeln("failed to write to serial");
     	return;
 	}
 
-	string answer = serial_read(s);
-	writeln("answer: ", answer);
+	string answer = get_response();
+	writeln(answer);
 
 }
