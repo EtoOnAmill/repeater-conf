@@ -14,7 +14,7 @@ void main()
 	Thread.sleep(dur!("msecs")(500));
     scope(exit) serial_close(s);
 
-	int res = serial_write(s, "clock");
+	int res = serial_write(s, "advert\r");
 	if( res == IORESULT.FAILWRITE ) {
     	writeln("failed to write to serial");
     	return;

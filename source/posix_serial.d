@@ -23,7 +23,7 @@ int init(string path) {
 
     tcsetattr(serial, TCSAFLUSH, &mode);
 
-    write(serial, "\r".ptr, "\r".length);
+    //write(serial, "\r".ptr, "\r".length);
     return serial;
 }
 
