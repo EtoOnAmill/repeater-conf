@@ -10,13 +10,17 @@ void main()
 {
 	writeln(help_msg);
 
-	int s = serial_init("/dev/ttyACM1");
+	int s = serial_init("/dev/ttyACM2");
 	Thread.sleep(dur!("msecs")(500));
+    scope(exit) serial_close(s);
 
-	serial_write(s, "advert");
+	int res = serial_write(s, "clock");
+	if( res == IORESULT.FAILWRITE ) {
+    	writeln("failed to write to serial");
+    	return;
+	}
 
-	//string answer = serial_read(s);
-	//writeln(answer);
+	string answer = serial_read(s);
+	writeln("answer: ", answer);
 
-	serial_close(s);
 }

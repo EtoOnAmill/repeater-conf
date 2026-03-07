@@ -11,15 +11,13 @@ enum IORES {
 }
 
 int init(string path) {
-    int serial = open(path.ptr, O_RDWR | O_NONBLOCK);
+    int serial = open(path.ptr, O_RDWR);
 
     termios mode = {
-        //c_iflag: ICRNL | IXANY,
-        //c_lflag: ECHO,
         c_cflag: CS8 | CREAD | CLOCAL,
     };
-    //mode.c_cc[VMIN]=1;
-	//mode.c_cc[VTIME]=1;
+    mode.c_cc[VMIN]=0;
+	mode.c_cc[VTIME]=5;
     cfsetispeed(&mode, B38400);
     cfsetospeed(&mode, B38400);
 
@@ -38,22 +36,21 @@ IORES s_write(int serial, string msg) {
         return IORES.FAILWRITE;
     }
 
+    tcdrain(serial);
     return IORES.SUCCESS;
 }
 
 
 
 string s_read(int serial) {
-    string answer;
+    string answer = "";
     int limit = 0;
 	char c = '>';
-    while( read(serial, &c, c.sizeof) != 1 && limit < 4096 ){ limit++; }
-	while( true )
+	while( true && limit < 4096 )
 	{
-		answer ~= c;
-		assert( read(serial, &c, c.sizeof) == 1 );
-		if (c == '\n')
-			break;
+		if( read(serial, &c, c.sizeof) != 1 ) break;
+		else { import std.stdio; writeln(c); answer ~= c; }
+		limit++;
 	}
 
     return answer;
