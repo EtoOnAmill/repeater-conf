@@ -1,11 +1,15 @@
 import std.stdio;
+import std.getopt;
 import std.concurrency;
+import std.regex;
+import std.string : strip;
 import core.thread.osthread : Thread;
 import core.time : dur;
 import serial;
 
 string help_msg = "Utility for configuring MeshCore repeaters through the USB serial interface";
 
+enum OK = 0;
 int s_port;
 enum CMD {
     REBOOT,
@@ -114,24 +118,37 @@ string get_response() {
     return serial_read(s_port);
 }
 
-void main()
+int main(string[] args)
 {
-	writeln(help_msg);
+    string serial_path = null;
 
-	s_port = serial_init("/dev/ttyACM2");
+    try{
+        auto opt = getopt(args,
+            "p", &serial_path);
+    	if( opt.helpWanted ) {
+        	writeln(help_msg);
+        	return !OK;
+    	}
+    } catch( Exception e ) {
+    	writeln("Path required with option '-p'");
+    	return !OK;
+    }
+
+	s_port = serial_init(serial_path);
 	scope(exit) serial_close(s_port);
     if( s_port == -1 ) {
-        writeln("Unable to open tty");
-        return;
+        writeln("Unable to open ", serial_path);
+        return !OK;
     }
 
 	int res = sendcmd("clock");
 	if( res == IORESULT.FAILWRITE ) {
     	writeln("Failed to write to serial");
-    	return;
+    	return !OK;
 	}
 
 	string answer = get_response();
 	writeln(answer);
 
+    return OK;
 }

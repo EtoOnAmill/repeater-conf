@@ -1,3 +1,4 @@
+import std.string;
 import core.sys.posix.fcntl;
 import core.sys.posix.termios;
 import core.sys.posix.unistd;
@@ -11,7 +12,7 @@ enum IORES {
 }
 
 int init(string path) {
-    int serial = open(path.ptr, O_RDWR);
+    int serial = open(path.toStringz, O_RDWR);
     if( serial == -1 ) return serial;
 
     termios mode = {

@@ -1,0 +1,3 @@
+[submodule "ShiftReduceMachine"]
+	path = ShiftReduceMachine
+	url = https://github.com/EtoOnAmill/ShiftReduceMachine
