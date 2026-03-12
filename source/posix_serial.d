@@ -12,6 +12,7 @@ enum IORES {
 
 int init(string path) {
     int serial = open(path.ptr, O_RDWR);
+    if( serial == -1 ) return serial;
 
     termios mode = {
         c_cflag: CS8 | CREAD | CLOCAL,
