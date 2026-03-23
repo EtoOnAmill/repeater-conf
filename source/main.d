@@ -1,4 +1,5 @@
 import std.stdio;
+import std.algorithm;
 import std.getopt;
 import std.concurrency;
 import std.regex;
@@ -9,8 +10,6 @@ import serial;
 
 string help_msg = "Utility for configuring MeshCore repeaters through the USB serial interface";
 
-enum OK = 0;
-int s_port;
 enum CMD {
     REBOOT,
     CLKREBOOT, // reset clock and reboot
@@ -109,15 +108,6 @@ enum CMD {
     SET_BRIDGE_SECRET, // <secr>; secr: 16 char encryption key
 }
 
-IORESULT sendcmd(string cmd) {
-    cmd ~= '\r';
-    return serial_write(s_port, cmd);
-}
-
-string get_response() {
-    return serial_read(s_port);
-}
-
 int main(string[] args)
 {
     string serial_path = null;
@@ -134,21 +124,28 @@ int main(string[] args)
     	return !OK;
     }
 
-	s_port = serial_init(serial_path);
-	scope(exit) serial_close(s_port);
-    if( s_port == -1 ) {
-        writeln("Unable to open ", serial_path);
-        return !OK;
+    Tid serial_conn = spawn(&repl, serial_path);
+
+loop:
+    while(1) {
+        string input = readln().strip();
+        switch (input) {
+            case "quit":
+                serial_conn.send(Action.STOP);
+                break loop;
+            case "close":
+                serial_conn.send(Action.CLOSE);
+                break;
+            default:
+                if( input.skipOver("open ") ) {
+                    serial_conn.send(Action.OPEN);
+                    serial_conn.send(input);
+                } else {
+                    serial_conn.send(input);
+                }
+                break;
+        }
     }
-
-	int res = sendcmd("clock");
-	if( res == IORESULT.FAILWRITE ) {
-    	writeln("Failed to write to serial");
-    	return !OK;
-	}
-
-	string answer = get_response();
-	writeln(answer);
 
     return OK;
 }
